@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}管理资源 - ShareHub{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="fas fa-cog me-2"></i>我的资源</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('upload_resource') }}" class="btn btn-primary">
+            <i class="fas fa-upload me-1"></i>上传新资源
+        </a>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        {% if resources %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>标题</th>
+                        <th>类型</th>
+                        <th>大小</th>
+                        <th>下载</th>
+                        <th>时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resource in resources %}
+                    <tr>
+                        <td><a href="{{ url_for('resource_detail', id=resource.id) }}">{{ resource.title }}</a></td>
+                        <td><span class="badge bg-secondary">{{ resource.file_type.upper() }}</span></td>
+                        <td>{{ (resource.file_size / 1024)|round(1) }}KB</td>
+                        <td>{{ resource.download_count }}</td>
+                        <td>{{ resource.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <a href="{{ url_for('resource_detail', id=resource.id) }}" class="btn btn-sm btn-outline-primary">查看</a>
+                            <form method="POST" action="{{ url_for('delete_resource', id=resource.id) }}" class="d-inline" onsubmit="return confirm('确定要删除吗？');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+            <p class="text-muted">你还没有上传任何资源</p>
+            <a href="{{ url_for('upload_resource') }}" class="btn btn-primary">上传第一个资源</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if pagination.has_prev %}
+        <li class="page-item"><a class="page-link" href="{{ url_for('manage_resources', page=pagination.prev_num) }}">上一页</a></li>
+        {% endif %}
+        {% for p in range(1, pagination.pages + 1) %}
+        <li class="page-item {{ 'active' if p == pagination.page else '' }}">
+            <a class="page-link" href="{{ url_for('manage_resources', page=p) }}">{{ p }}</a>
+        </li>
+        {% endfor %}
+        {% if pagination.has_next %}
+        <li class="page-item"><a class="page-link" href="{{ url_for('manage_resources', page=pagination.next_num) }}">下一页</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

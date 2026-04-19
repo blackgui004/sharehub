@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ShareHub - 资源分享社区{% endblock %}</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #2563eb; }
+        body { min-height: 100vh; display: flex; flex-direction: column; }
+        .navbar { background: var(--primary); }
+        .navbar-brand, .nav-link { color: white !important; }
+        .navbar-brand:hover, .nav-link:hover { opacity: 0.9; }
+        main { flex: 1; }
+        footer { background: #f8f9fa; padding: 20px 0; margin-top: 40px; }
+        .card-hover { transition: transform 0.2s, box-shadow 0.2s; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .file-icon { font-size: 3rem; color: var(--primary); }
+        .btn-primary { background: var(--primary); border-color: var(--primary); }
+        .btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-share-alt me-2"></i>ShareHub
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">资源</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('posts') }}">社区</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('upload_resource') }}"><i class="fas fa-upload me-1"></i>上传</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('manage_resources') }}">我的资源</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('user_profile', username=current_user.username) }}">
+                        <i class="fas fa-user me-1"></i>{{ current_user.username }}
+                    </a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('logout') }}">退出</a></li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">登录</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('register') }}">注册</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="text-center">
+        <div class="container">
+            <p class="text-muted mb-0">ShareHub - 轻量级资源分享社区 &copy; 2024</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

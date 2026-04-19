@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} - ShareHub{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-9">
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <h1 class="mb-3">{{ post.title }}</h1>
+                <div class="mb-3">
+                    <small class="text-muted me-3">
+                        <i class="fas fa-user me-1"></i><a href="{{ url_for('user_profile', username=post.author.username) }}">{{ post.author.username }}</a>
+                    </small>
+                    <small class="text-muted me-3">
+                        <i class="fas fa-clock me-1"></i>{{ post.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    </small>
+                    <small class="text-muted">
+                        <i class="fas fa-eye me-1"></i>{{ post.view_count }} 浏览
+                    </small>
+                </div>
+                <hr>
+                <div class="post-content">{{ post.content }}</div>
+            </div>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-body">
+                <h4><i class="fas fa-comment me-2"></i>评论 ({{ comments|length }})</h4>
+                <hr>
+                {% if current_user.is_authenticated %}
+                <form method="POST" class="mb-4">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.content(class="form-control", rows=3, placeholder="写下你的评论...") }}
+                        {% if form.content.errors %}
+                        <div class="text-danger small">{{ form.content.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+                {% else %}
+                <div class="alert alert-info">
+                    <a href="{{ url_for('login') }}">登录</a>后发表评论
+                </div>
+                {% endif %}
+
+                {% for comment in comments %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong><a href="{{ url_for('user_profile', username=comment.author.username) }}">{{ comment.author.username }}</a></strong>
+                            <small class="text-muted ms-2">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                    </div>
+                    <p class="mt-2 mb-0">{{ comment.content }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow">
+            <div class="card-body">
+                <h5>帖子信息</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><strong>作者:</strong> <a href="{{ url_for('user_profile', username=post.author.username) }}">{{ post.author.username }}</a></li>
+                    <li class="mb-2"><strong>浏览:</strong> {{ post.view_count }}</li>
+                    <li class="mb-2"><strong>评论:</strong> {{ comments|length }}</li>
+                    <li><strong>发布时间:</strong> {{ post.created_at.strftime('%Y-%m-%d') }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
